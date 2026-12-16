@@ -184,8 +184,10 @@ l02_pattern <- function(pds, DeltaNu, numax, HBR, sigmaEnv, d02, l0_freq, linewi
         # 24/05/2021 - extended n range to -4:4 from -3:3
         l0_from_UP(
             N = -4:4 + l0_freq / DeltaNu  - eps_p_from_Dnu(DeltaNu),
-            eps_p = eps_p_from_Dnu(DeltaNu_from_numax(numax)),
-            alpha = alpha_obs_from_n_max(n_max),
+            #eps_p = eps_p_from_Dnu(DeltaNu_from_numax(numax)),
+            eps_p = eps_p_from_Dnu(DeltaNu),                 #to make sure the same DeltaNu is used consistently 16.12.2026
+            #alpha = alpha_obs_from_n_max(n_max),
+            alpha <- alpha_obs_from_DeltaNu_Hekker24(DeltaNu),     # use the updated alpha 16.12.2026
             n_max = n_max,
             DeltaNu = DeltaNu)
     # 11/02/2020 Added in specific l=0/2 heights
@@ -273,7 +275,7 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     pds.ccf <-
         ccf(x = pds$power,
             y = pds$l02_pattern,
-            lag.max = Np/4, plot = FALSE)
+            lag.max = Np/4, plot = TRUE)
     #print(max(pds.ccf$acf))
 
     # X11()
@@ -285,7 +287,6 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     # extra   <- "some extra comment"
     # capture <- tk_messageBox(message = prompt, detail = extra)
 
-
         # X11()
         # # print(d02)
         #plot(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
@@ -293,8 +294,8 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     #     abline(v=243.5)
 
         #prompt  <- "hit spacebar to close plots"
-    #     extra   <- "some extra comment"
-    #     capture <- tk_messageBox(message = prompt, detail = extra)
+        #extra   <- "some extra comment"
+        #capture <- tk_messageBox(message = prompt, detail = extra)
 
     # 12/01/2021
     #pds.ccf$acf <- pds.ccf$acf * exp(-((deltanu * pds.ccf$lag)/DeltaNu)^2/(2*(d02/DeltaNu/2)^2))
@@ -318,14 +319,14 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     while(continue_c){
        central_l0 <-
             peaks %>%
-            filter(!(is.na(linewidth)) & ((amplitude/median(amplitude,na.rm = TRUE)) > 1.) & ((amplitude/(median(amplitude,na.rm = TRUE)+ 30.0*mad(amplitude,na.rm = TRUE))) < 1.)) %>%
+            filter(!(is.na(linewidth)) & ((amplitude/median(amplitude,na.rm = TRUE)) > 0.9) & ((amplitude/(median(amplitude,na.rm = TRUE)+ 30.0*mad(amplitude,na.rm = TRUE))) < 1.)) %>%
             mutate(l0_dist = abs(frequency - central_l0_expected)) %>%
             arrange(l0_dist) %>%
             slice(1) %>%
             select(-l0_dist) %>%
             mutate(l = 0)
+       #changed the filter to the amplitude/median(amplitude) > 0.9, in case the amplitude of the radial mode is the median.... 16.12.2026
 
-       #print(nrow(central_l0))
        if (nrow(central_l0) == 0){
            central_l0 <-
                 peaks %>%
@@ -369,7 +370,7 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
                 slice(1) %>%
                 mutate(l = 2) %>%
                 mutate(n = n_order-1)
-       #print(nrow(central_l2))
+
        if(nrow(central_l2) > 0){
            continue_c <- FALSE
        } else if (nrow(central_l2) == 0){
