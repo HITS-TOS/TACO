@@ -25,7 +25,7 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
         filter(frequency > data$numax - 3 * data$sigmaEnv,
                frequency < data$numax + 3 * data$sigmaEnv) %>%
         select(-one_of("n", "l", "m")) %>%
-        filter(AIC > 0)
+        filter(AIC > 6)
 
     pds <- pds %>%
         filter(frequency > data$numax - 3 * data$sigmaEnv,
@@ -135,6 +135,7 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
         return(list(peaks=peaks, flag=flag, flag_contour=flag_contour, data=data))
     }
 
+
     ## Expected Δν from ν_max
     Dnu <- DeltaNu_from_numax(data$numax)
 
@@ -146,7 +147,6 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
                     from = 0.7 * Dnu, to = 1.3 * Dnu,
                     type = "period", plot = FALSE, ofac = 10)
     Dnu <- ifelse(psxps1$peak > psxps2$peak, psxps1$peak.at[1] * 2, psxps2$peak.at[1])
-
     print(paste0("Initial Dnu from PSxPS ", Dnu))
 
     # Expected δν_02 from Δν
@@ -166,7 +166,28 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
     alpha <- alpha_obs_from_DeltaNu(Dnu)
     print(paste0("Expected alpha from Dnu (early TACO results) ", alpha))
     Alpha <- alpha_obs_from_DeltaNu_Hekker24(Dnu)
-    print(paste0("Expected alpha from Dnu (Hekker et al. 2024) ", Alpha))
+    print(paste0("Expected alpha from Dnu (Hekker et al. 2026) ", Alpha))
+
+    # test different values for dnu as initial input
+    Dnu_test <- list(DeltaNu_from_numax(data$numax),psxps1$peak.at[1] * 2,psxps2$peak.at[1])
+    maxpeaks_test <- list(0,0,0)
+    for (i in 1:3){
+        d02 <- psxps$peak.at[1]
+        Alpha <- alpha_obs_from_DeltaNu_Hekker24(Dnu_test[[i]])
+        peaks_test <-
+        peaks %>%
+        tag_central_l02(
+            pds = pds, DeltaNu = Dnu_test[[i]], d02 = d02, numax = data$numax,
+            HBR = NULL, sigmaEnv = data$sigmaEnv,
+            linewidth = search_l02_linewidth(data$numax, data$nuNyq), test = TRUE)
+        maxpeaks_test[i] <- peaks_test
+    }
+    #print(maxpeaks_test)
+    m <- which.max(maxpeaks_test)
+    #print(m)
+    Dnu <- Dnu_test[[m]]
+    d02 <- psxps$peak.at[1]
+    Alpha <- alpha_obs_from_DeltaNu_Hekker24(Dnu)
 
     ## Mode identification for l=0,2 modes
     peaks <- peaks %>%
@@ -184,7 +205,7 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
     peaks.l2 <- peaks %>% filter(l == 2)
 
     # If there are fewer than two modes exit mode ID
-    if ((data$numax < 15. && nrow(peaks.l0) < 3) | (data$numax > 15. && nrow(peaks.l0) < 4)) {
+    if ((data$numax < 15. && nrow(peaks.l0) < 3) | (data$numax > 15. && nrow(peaks.l0) < 3)) {
 
         peaks <- peaks %>%
                     mutate(n = NaN,
@@ -222,7 +243,7 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
     #                alpha0 = Alpha)
 
     # Fit through frequencies to estimate delta nu, epsilon and alpha
-        print(peaks.l0)
+        #print(peaks.l0)
         res <- DeltaNu_l0_fit_Hekker24(
                 peaks = peaks %>%
                 filter(l == 0) %>%
@@ -424,7 +445,11 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
         # Check if it's within the area:
         #print(flag_contour)
         if ((!is.nan(Dnu)) && (!is.nan(Dnu_sd))){
-            # print("entered condition")
+            #print("entered condition")
+            #print(min(contour_numax$dnu))
+            #print(max(contour_numax$dnu))
+            #print(Dnu+Dnu_sd)
+            #print(Dnu-Dnu_sd)
             if (min(contour_numax$dnu) <= (Dnu + Dnu_sd) && (Dnu - Dnu_sd) <= max(contour_numax$dnu)) {
                 flag_contour <- 0
             }
@@ -446,6 +471,9 @@ peak_bag_mode_id02_r <- function(pds, peaks, data, contour) {
                 slice(1:3) %>%
                 arrange(frequency)
         dif <- ((peaks_check$frequency-peaks_check$frequency[1])/Dnu) %% 1.0
+        print(dif)
+        print(Dnu)
+        print(peaks_check$frequency)
         if((dif[2] > 0.8 || dif[2] < 0.2) & (dif[3] > 0.8 || dif[3] < 0.2)){
         ## Estimate central Δν from a linear fit through the 3 l=0 peaks closest to numax
         #central_res <- DeltaNu_l0_fit(

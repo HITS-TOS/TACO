@@ -244,7 +244,7 @@ l02_pattern <- function(pds, DeltaNu, numax, HBR, sigmaEnv, d02, l0_freq, linewi
 
 tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
                             HBR, sigmaEnv,
-                            linewidth) {
+                            linewidth, test = FALSE) {
     deltanu <- abs(diff(pds$frequency[1:2]))
     pds <-
         pds %>%
@@ -274,6 +274,7 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
         ccf(x = pds$power,
             y = pds$l02_pattern,
             lag.max = Np/4, plot = FALSE)
+    #print(max(pds.ccf$acf))
 
     # X11()
     # print(d02)
@@ -285,19 +286,21 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     # capture <- tk_messageBox(message = prompt, detail = extra)
 
 
-    #     X11()
-    #    # # print(d02)
-    #     plot(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
-    #     lines(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
+        # X11()
+        # # print(d02)
+        #plot(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
+        #lines(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
     #     abline(v=243.5)
 
-    #     prompt  <- "hit spacebar to close plots"
+        #prompt  <- "hit spacebar to close plots"
     #     extra   <- "some extra comment"
     #     capture <- tk_messageBox(message = prompt, detail = extra)
 
     # 12/01/2021
     #pds.ccf$acf <- pds.ccf$acf * exp(-((deltanu * pds.ccf$lag)/DeltaNu)^2/(2*(d02/DeltaNu/2)^2))
-
+    if(test == TRUE) {
+        return(max(pds.ccf$acf))
+    }
 
     central_l0_expected <-
         numax + deltanu * pds.ccf$lag[which.max(pds.ccf$acf)]
@@ -726,8 +729,8 @@ tag_l02_peaks <- function(peaks, pds, DeltaNu, d02, alpha, numax, HBR, sigmaEnv,
     #l2mnfreq <-weighted.mean(l2$frequency,l2$amplitude,.,na.rm=TRUE)
     #print(l2mnfreq)
 
-    print("CENTRAL PEAKS")
-    print("=======================")
+    #print("CENTRAL PEAKS")
+    #print("=======================")
 
     if ((nrow(l2) > 0) & (nrow(l0) > 0)) {
         d02 <- l0$frequency-l2$frequency
