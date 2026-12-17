@@ -276,8 +276,8 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
         ccf(x = pds$power,
             y = pds$l02_pattern,
             lag.max = Np/4, plot = TRUE)
-    print(max(pds.ccf$acf))
-    print(numax + deltanu * pds.ccf$lag[which.max(pds.ccf$acf)])
+    #print(max(pds.ccf$acf))
+    #print(numax + deltanu * pds.ccf$lag[which.max(pds.ccf$acf)])
 
     # X11()
     # print(d02)
@@ -395,10 +395,10 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
             peaks %>% filter(!(frequency %in% central_l02$frequency))
         ) %>%
         arrange(frequency)
-    print("central_l02")
-    print(central_l02)
-    print("peaks from tag_l02_peaks")
-    print(peaks)
+    #print("central_l02")
+    #print(central_l02)
+    #print("peaks from tag_l02_peaks")
+    #print(peaks)
 
     return(peaks)
 }
@@ -463,10 +463,10 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
     if(sign > 0) predictedl2 <- (current_l2$frequency + (DeltaNu * (1.0 + (alpha) * (current_radial_order  - central_radial_order))))
     if(sign < 0) predictedl2 <- (current_l2$frequency - (DeltaNu * (1.0 + (alpha) * (current_radial_order  - 2 - central_radial_order))))
 
-    print("predicted l=2")
-    print(predictedl2)
-    print("predicted l=0")
-    print(predictedl0)
+    #print("predicted l=2")
+    #print(predictedl2)
+    #print("predicted l=0")
+    #print(predictedl0)
 
 
     ################################################
@@ -479,19 +479,19 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
                                 if(sign > 0) frequency < current_l0$frequency + search.range[2]*(DeltaNu * (1.0 + (alpha) * (current_radial_order + 1 - central_radial_order)))
                                 else frequency < current_l0$frequency - search.range[1]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
 
-   print("Closest peak info:")
-   print(closest_peak_info$frequency)
-   print("Minimum frequency:")
-   print(current_l0$frequency - search.range[2]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
-   print("Maximum frequency:")
-   print(current_l0$frequency - search.range[1]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
-   print(peaks)
+   #print("Closest peak info:")
+   #print(closest_peak_info$frequency)
+   #print("Minimum frequency:")
+   #print(current_l0$frequency - search.range[2]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
+   #print("Maximum frequency:")
+   #print(current_l0$frequency - search.range[1]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
+   #print(peaks)
 
-   if(nrow(closest_peak_info) < 1) {
+   if(nrow(closest_peak_info) < 3) {
        closest_peak <- closest_peak_info
        }
-   if(nrow(closest_peak_info) >= 1) {
-       closest_peak <- closest_peak_info %>%
+   if(nrow(closest_peak_info) >= 3) {
+       closest_peak <- closest_peak_info #%>%
        filter(((amplitude / max(amplitude)) > 0.55)) #%>%
     #        arrange(-amplitude) %>%
     #       slice(1)
