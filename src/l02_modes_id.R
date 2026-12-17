@@ -491,7 +491,7 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
        closest_peak <- closest_peak_info
        }
    if(nrow(closest_peak_info) >= 3) {
-       closest_peak <- closest_peak_info #%>%
+       closest_peak <- closest_peak_info %>%
        filter(((amplitude / max(amplitude)) > 0.55)) #%>%
     #        arrange(-amplitude) %>%
     #       slice(1)
