@@ -184,8 +184,10 @@ l02_pattern <- function(pds, DeltaNu, numax, HBR, sigmaEnv, d02, l0_freq, linewi
         # 24/05/2021 - extended n range to -4:4 from -3:3
         l0_from_UP(
             N = -4:4 + l0_freq / DeltaNu  - eps_p_from_Dnu(DeltaNu),
-            eps_p = eps_p_from_Dnu(DeltaNu_from_numax(numax)),
-            alpha = alpha_obs_from_n_max(n_max),
+            #eps_p = eps_p_from_Dnu(DeltaNu_from_numax(numax)),
+            eps_p = eps_p_from_Dnu(DeltaNu),                 #to make sure the same DeltaNu is used consistently 16.12.2026
+            #alpha = alpha_obs_from_n_max(n_max),
+            alpha <- alpha_obs_from_DeltaNu_Hekker24(DeltaNu),     # use the updated alpha 16.12.2026
             n_max = n_max,
             DeltaNu = DeltaNu)
     # 11/02/2020 Added in specific l=0/2 heights
@@ -244,7 +246,7 @@ l02_pattern <- function(pds, DeltaNu, numax, HBR, sigmaEnv, d02, l0_freq, linewi
 
 tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
                             HBR, sigmaEnv,
-                            linewidth) {
+                            linewidth, test = FALSE) {
     deltanu <- abs(diff(pds$frequency[1:2]))
     pds <-
         pds %>%
@@ -273,7 +275,9 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     pds.ccf <-
         ccf(x = pds$power,
             y = pds$l02_pattern,
-            lag.max = Np/4, plot = FALSE)
+            lag.max = Np/4, plot = TRUE)
+    #print(max(pds.ccf$acf))
+    #print(numax + deltanu * pds.ccf$lag[which.max(pds.ccf$acf)])
 
     # X11()
     # print(d02)
@@ -284,20 +288,21 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     # extra   <- "some extra comment"
     # capture <- tk_messageBox(message = prompt, detail = extra)
 
-
-    #     X11()
-    #    # # print(d02)
-    #     plot(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
-    #     lines(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
+        # X11()
+        # # print(d02)
+        #plot(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
+        #lines(numax + deltanu * pds.ccf$lag, pds.ccf$acf )
     #     abline(v=243.5)
 
-    #     prompt  <- "hit spacebar to close plots"
-    #     extra   <- "some extra comment"
-    #     capture <- tk_messageBox(message = prompt, detail = extra)
+        #prompt  <- "hit spacebar to close plots"
+        #extra   <- "some extra comment"
+        #capture <- tk_messageBox(message = prompt, detail = extra)
 
     # 12/01/2021
     #pds.ccf$acf <- pds.ccf$acf * exp(-((deltanu * pds.ccf$lag)/DeltaNu)^2/(2*(d02/DeltaNu/2)^2))
-
+    if(test == TRUE) {
+        return(max(pds.ccf$acf))
+    }
 
     central_l0_expected <-
         numax + deltanu * pds.ccf$lag[which.max(pds.ccf$acf)]
@@ -315,18 +320,18 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     while(continue_c){
        central_l0 <-
             peaks %>%
-            filter(!(is.na(linewidth)) & ((amplitude/median(amplitude,na.rm = TRUE)) > 1.) & ((amplitude/(median(amplitude,na.rm = TRUE)+ 30.0*mad(amplitude,na.rm = TRUE))) < 1.)) %>%
+            filter(!(is.na(linewidth)) & (linewidth/median(linewidth,na.rm=TRUE) > 0.9) & ((amplitude/median(amplitude,na.rm = TRUE)) > 0.9) & ((amplitude/(median(amplitude,na.rm = TRUE)+ 30.0*mad(amplitude,na.rm = TRUE))) < 1.)) %>%
             mutate(l0_dist = abs(frequency - central_l0_expected)) %>%
             arrange(l0_dist) %>%
             slice(1) %>%
             select(-l0_dist) %>%
             mutate(l = 0)
+       #changed the filter to the amplitude/median(amplitude) > 0.9, in case the amplitude of the radial mode is the median.... 16.12.2026
 
-       #print(nrow(central_l0))
        if (nrow(central_l0) == 0){
            central_l0 <-
                 peaks %>%
-                filter(!(is.na(linewidth))) %>%
+                filter(!(is.na(linewidth)) & (linewidth > min(linewidth,na.rm=TRUE))) %>%
                 mutate(l0_dist = abs(frequency - central_l0_expected)) %>%
                 arrange(l0_dist) %>%
                 slice(1) %>%
@@ -355,7 +360,7 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
 
        central_l2 <-
             peaks %>%
-            filter(!is.na(linewidth), !is.na(linewidth_sd), linewidth > central_l0$linewidth/4.0 , #divide by 2 seems to be too strong a requirement   #0.3*deltanu
+            filter(!is.na(linewidth), !is.na(linewidth_sd), #linewidth > central_l0$linewidth/4.0 , #divide by 2 seems to be too strong a requirement   #0.3*deltanu
                 frequency > central_l0$frequency - 1.7*d02,
                 frequency < central_l0$frequency - 0.5*d02) %>%
         # 03/03/2020 change so that relative to expected l=0 frequency,
@@ -366,7 +371,7 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
                 slice(1) %>%
                 mutate(l = 2) %>%
                 mutate(n = n_order-1)
-       #print(nrow(central_l2))
+
        if(nrow(central_l2) > 0){
            continue_c <- FALSE
        } else if (nrow(central_l2) == 0){
@@ -468,7 +473,7 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
 
 
     closest_peak_info <- peaks %>%
-                            filter(!is.na(linewidth), !is.na(linewidth_sd), linewidth > 0.3*deltanu, # This line might be a bit suspect as will fail when get to shorter datasets! Maybe better to take widest peak e.g.
+                            filter(!is.na(linewidth), !is.na(linewidth_sd), # linewidth > 0.3*deltanu, # This line might be a bit suspect as will fail when get to shorter datasets! Maybe better to take widest peak e.g.
                                 if(sign > 0) frequency > current_l0$frequency + search.range[1]*(DeltaNu * (1.0 + (alpha) * (current_radial_order + 1 - central_radial_order)))
                                 else frequency > current_l0$frequency - search.range[2]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))),
                                 if(sign > 0) frequency < current_l0$frequency + search.range[2]*(DeltaNu * (1.0 + (alpha) * (current_radial_order + 1 - central_radial_order)))
@@ -482,10 +487,10 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
    #print(current_l0$frequency - search.range[1]*(DeltaNu * (1.0 + (alpha) * (current_radial_order - 1 - central_radial_order))))
    #print(peaks)
 
-   if(nrow(closest_peak_info) < 1) {
+   if(nrow(closest_peak_info) < 3) {
        closest_peak <- closest_peak_info
        }
-   if(nrow(closest_peak_info) >= 1) {
+   if(nrow(closest_peak_info) >= 3) {
        closest_peak <- closest_peak_info %>%
        filter(((amplitude / max(amplitude)) > 0.55)) #%>%
     #        arrange(-amplitude) %>%
@@ -607,7 +612,7 @@ tag_l02_pair <- function(peaks, pds, DeltaNu, d02, alpha, search.range, current_
         #print("No l0 found:")
         closest_peak_info <-
             peaks %>%
-            filter(!is.na(linewidth),linewidth > 0.3*deltanu,
+            filter(!is.na(linewidth), #linewidth > 0.3*deltanu,
                 frequency < l2_peak$frequency + 1.5*d02,
                 frequency > l2_peak$frequency + 0.5*d02)
                 #   if(nrow(closest_peak_info) <= 1) {
@@ -726,8 +731,8 @@ tag_l02_peaks <- function(peaks, pds, DeltaNu, d02, alpha, numax, HBR, sigmaEnv,
     #l2mnfreq <-weighted.mean(l2$frequency,l2$amplitude,.,na.rm=TRUE)
     #print(l2mnfreq)
 
-    print("CENTRAL PEAKS")
-    print("=======================")
+    #print("CENTRAL PEAKS")
+    #print("=======================")
 
     if ((nrow(l2) > 0) & (nrow(l0) > 0)) {
         d02 <- l0$frequency-l2$frequency
