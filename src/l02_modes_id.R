@@ -1040,6 +1040,10 @@ DeltaNu_l0_fit_Hekker24 <- function(peaks, numax) {
     if(nrow(l0_peaks) == 0)
         stop(paste("'peaks' does not have l=0 modes"))
 
+    # 14.10.26 [FER]: Add condition to stop if there are less than 3 radial modes
+    if(nrow(l0_peaks) < 3)
+        stop(paste("'peaks' does not have enough l=0 modes"))
+
     #print(l0_peaks)
     lm_freq= lm(frequency ~ n, data = l0_peaks)
     #print(summary(lm_freq))

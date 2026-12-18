@@ -55,10 +55,13 @@ numax_estimate_r <- function(pds, data, filter_width) {
         pds$power_bgr <- pds$power / bkg
 
         # Bin PDS for short-cadence data:
+        sc_flag <- FALSE
+
         if (length(pds$power_bgr) < 40000){
             power <- pds$power_bgr
             pos <- pds$frequency
         } else {
+            sc_flag <- TRUE
             npoints <- 20000
             pos <- seq(1.,max(pds$frequency),length.out = npoints)
             difpos <- 0.5 * ((pos[2])-(pos[1]))
@@ -80,9 +83,12 @@ numax_estimate_r <- function(pds, data, filter_width) {
 
         ## The variance and numax are related by the empirical relation
         ## numax = exp(fit.coef[1])*var^(fit.coef[2])
-
-        fit.coef <- c(13.1981739, -0.7486405)
-        data$numax_var <- exp(fit.coef[1]) * data$var^(fit.coef[2])
+        if (sc_flag){
+            data$numax_var <- FALSE
+        } else {
+            fit.coef <- c(13.1981739, -0.7486405)
+            data$numax_var <- exp(fit.coef[1]) * data$var^(fit.coef[2])
+        }
 
         #if(data$numax_var < 0.9*max(pds$frequency)) {
         #    pds.SS <-

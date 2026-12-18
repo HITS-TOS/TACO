@@ -144,7 +144,7 @@ class KeplerBg3Comp(_KeplerLCBgFit):
                                  for par in self.bg_param_names()])
         ## Check they are consistent with the priors we define above
         # Convert to correct first guesses
-        # First guesses on H2 and H3 from Kallinger are granulation 
+        # First guesses on H2 and H3 from Kallinger are granulation
         # amplitude, need to convert to height
         bg["H2"] = (2*np.sqrt(2))/np.pi * (bg["H2"]**2/bg["b2"])
         bg["H3"] = (2*np.sqrt(2))/np.pi * (bg["H3"]**2/bg["b3"])
@@ -375,7 +375,7 @@ class KeplerBg3CompExpVar(_KeplerLCBgFit):
                                  for par in self.bg_param_names()])
         ## Check they are consistent with the priors we define above
         # Convert to correct first guesses
-        # First guesses on H2 and H3 from Kallinger are granulation 
+        # First guesses on H2 and H3 from Kallinger are granulation
         # amplitude, need to convert to height
         bg["H2"] = (2*np.sqrt(2))/np.pi * (bg["H2"]**2/bg["b2"])
         bg["H3"] = (2*np.sqrt(2))/np.pi * (bg["H3"]**2/bg["b3"])

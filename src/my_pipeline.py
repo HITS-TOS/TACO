@@ -56,8 +56,13 @@ def pipeline(argv):
     if argv.verbose > 1:
         print("settings: ", settings)
 
-    input_files = [f for f in Path(argv.input_directory).iterdir()
-        if (f.is_file() and f.suffix == '.dat')]
+    if argv.list_stars == None:
+        input_files = [f for f in Path(argv.input_directory).iterdir()
+            if (f.is_file() and f.suffix == '.dat')]
+    else:
+        stars = pd.read_csv(Path(argv.list_stars))
+        input_files = [Path(argv.input_directory, str(s).zfill(9)+'.dat') for s in stars.KIC.values
+                    if (Path(argv.input_directory, str(s).zfill(9)+'.dat').is_file() and Path(argv.input_directory, str(s).zfill(9)+'.dat').suffix == '.dat')]
 
     input_files.sort()
     print(input_files)
@@ -400,6 +405,8 @@ if __name__ == "__main__":
                         help="Output directory for resulting data (default = '.').")
     parser.add_argument('--settings-file', '-s', default='pipeline_settings.yaml',
                         help="File with pipeline settings in Yaml (default = 'pipeline_settings.yaml').")
+    parser.add_argument('--list_stars', '-l', default=None,
+                            help="List of targets (default = None).")
     parser.add_argument('--start_function', '-start', default=0,
                         help="Function to start the analysis with: background, resolved_modes, unresolved_modes, final_fit (default = 'lightcurve')")
     parser.add_argument('--verbose', '-v', default=0, action='count',

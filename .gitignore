@@ -11,6 +11,9 @@ jupyter/pds_fit_quantiles.csv
 jupyter/.ipynb_checkpoints/
 pipeline/pds_fit_quantiles.csv
 pipeline/pds_fit.log
+result_reference/.DS_Store
 result*
 .DS_Store
+tests*
 alpha*
+src/taco/*_modified.R

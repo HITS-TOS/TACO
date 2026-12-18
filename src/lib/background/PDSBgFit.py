@@ -190,7 +190,7 @@ class PDSBgFit(object):
     def __get_chains(self, sampler, nwarmup=0, include_logprob=True):
         #chains = np.dstack((sampler.chain, sampler.lnprobability))
         if include_logprob:
-            chains = np.dstack((sampler.get_chain(discard=nwarmup), 
+            chains = np.dstack((sampler.get_chain(discard=nwarmup),
                                 sampler.get_log_prob(discard=nwarmup)))
         else:
             chains = sampler.get_chain(discard=nwarmup)
@@ -273,12 +273,12 @@ class PDSBgFit(object):
             backend.reset(nwalkers, self.ndim)
         else:
             backend = None
-        
+
         # Save out background parameter names - this is hacky because
         # emcee backend doesn't allow writing parameter names into hdf5 file
         # as far as I know
         #np.savetxt("background_parameter_names.txt", self.bg_param_names() + ["lnprob"], fmt="%s")
-        
+
         self.MCMC_sampler = emcee.EnsembleSampler(nwalkers, self.ndim, self.logProb, backend=backend,
                                                       kwargs={"pds" : pds, "elements_per_bin" : elements_per_bin})
         iters = 0
@@ -298,8 +298,8 @@ class PDSBgFit(object):
         #    self.__log_MCMC()
         #    iters = self.MCMC_sampler.chain.shape[1]
         #    self.MCMCp["niters"]  = iters
-        
-        
+
+
         for sample in self.MCMC_sampler.sample(pos, iterations=nwarmup, progress=True):
             # Check for convergence every "step_size" steps
             if self.MCMC_sampler.iteration % self.MCMCp["step_size"]:
@@ -314,12 +314,12 @@ class PDSBgFit(object):
         self.MCMCp["nwarmup"] = self.MCMCp["niters"]
         # Minimum iterations after warmup
         self._log_message("# Sampling for a minimum of %s iterations." % minsteps)
-        
+
         for sample in self.MCMC_sampler.sample(sample, iterations=minsteps, progress=True):
             # Check for convergence every "step_size" steps
             if self.MCMC_sampler.iteration % self.MCMCp["step_size"]:
-                continue   
-        
+                continue
+
             iters = self.MCMC_sampler.chain.shape[1]
             self.MCMCp["niters"]  = iters
             self.MCMCp["chains"] = self.__get_chains(self.MCMC_sampler).transpose(1, 0, 2)
@@ -327,12 +327,12 @@ class PDSBgFit(object):
 
         self._log_message("# Sampling until reaching convergence, sufficient mixing and sample size.")
         minESS = mESS.minESS(self.ndim, alpha, eps)
-        
+
         for sample in self.MCMC_sampler.sample(sample, iterations=maxsteps, progress=True):
             # Check for convergence every "step_size" steps
             if self.MCMC_sampler.iteration % self.MCMCp["step_size"]:
-                continue   
-            
+                continue
+
             #fig, axes = plt.subplots(self.ndim, figsize=(10, 7), sharex=True)
             #samples = self.MCMC_sampler.get_chain()
             #labels = ["m", "b", "log(f)"]
@@ -351,7 +351,7 @@ class PDSBgFit(object):
             self.MCMCp["chains"] = self.__get_chains(self.MCMC_sampler,
                                                      nwarmup=self.MCMCp["nwarmup"])
 
-            # Test for convergence in the chains by looking at a flat log-probability   
+            # Test for convergence in the chains by looking at a flat log-probability
             self.MCMCp["slope"] = self.__test_convergence(self.MCMCp["chains"], self.ndim)
             if self.MCMCp["slope"] < self.MCMCp["converge_test"]:
                 self.MCMCp["converged_p"] = True

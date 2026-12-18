@@ -55,7 +55,7 @@ numax_estimate_r <- function(pds, data, filter_width) {
         pds$power_bgr <- pds$power / bkg
         print(length(pds$power_bgr))
         #pds.SS <- splus2R::signalSeries(data = pds$power_bgr, positions. = pds$frequency)
-        
+
         if (length(pds$power_bgr) < 40000){
             power <- pds$power_bgr
             pos <- pds$frequency
@@ -76,8 +76,8 @@ numax_estimate_r <- function(pds, data, filter_width) {
             }
         }
         pds.SS <- splus2R::signalSeries(data = power, positions. = pos)
-       
-        
+
+
         ## Estimating numax from the variance of the time-series
         ## ====================================================
 
@@ -86,7 +86,7 @@ numax_estimate_r <- function(pds, data, filter_width) {
 
         fit.coef <- c(13.1981739, -0.7486405)
         data$numax_var <- exp(fit.coef[1]) * data$var^(fit.coef[2])
-        
+
         #if(data$numax_var < 0.9*max(pds$frequency)) {
         #    pds.SS <-
         #        pds %>%
@@ -164,8 +164,8 @@ numax_estimate_r <- function(pds, data, filter_width) {
         #    #27.10.2021 after a visual check with Nathalie; numax_CWTMexHat seems much better!!!
         #   data$numax0 <- data$numax_CWTMexHat
         #}
-       
-       
+
+
        if (abs(1 - min(data$numax_CWTMexHat,data$numax_Morlet)/max(data$numax_CWTMexHat,data$numax_Morlet)) < 0.5 &
            abs(1 - min(data$numax_var,data$numax_Morlet)/max(data$numax_var,data$numax_Morlet)) < 0.5 &
            abs(1 - min(data$numax_CWTMexHat,data$numax_var)/max(data$numax_CWTMexHat,data$numax_var)) < 0.5){
