@@ -85,6 +85,7 @@ peak_find_r <- function(pds, ofac_pds, data, peaks, snr, prob,
 
         # NEW VERSION 29.02.2024
         # Set maxlwd based on empirical relation with numax (FER)
+        # NOTE: Use this function to set maxlwd when removel02 FALSE
         if (is.null(maxlwd) || is.na(maxlwd)) {
             maxlw_slope = 0.249
             maxlwd <- ((0.16423368 * log10(data$numax)) - 0.08792122)

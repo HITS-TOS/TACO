@@ -1,4 +1,5 @@
 *.pyc
+.gitignore
 __pycache__
 pipeline/*/
 /ofac_pds_bgr.csv

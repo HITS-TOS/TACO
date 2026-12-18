@@ -114,7 +114,7 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
                     maxlwd <- deltanu / 2 + 0.1 * deltanu / 2
                     print(paste("Gamma0 from summary file is NA therefore setting to slightly larger than bin width: ", maxlwd, "uHz"))
                 } else {
-                    maxlwd <- 5.0 * data$gamma0 # was 1.5 times
+                    maxlwd <- 2.0 * data$gamma0 # was 1.5 times
                     print(paste("Maximum peak linewidth (HWHM) not set, therefore set to Gamma0: ", maxlwd, "uHz"))
                 }
             } else {
@@ -125,7 +125,7 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
             peaks.mle <- peaks_MLE_sd(peaks = rest_peaks,
                                       pds = pds_l02_removed,
                                       maxLWD = maxlwd,
-                                      naverages = navg) %>%
+                                      naverages = navg, removel02=removel02) %>%
                 arrange(frequency) #%>%
                 #filter(AIC > minAIC)
 
@@ -175,7 +175,7 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
             }
             ## Do the calculations
             peaks.mle <-
-                peaks_MLE_sd(peaks = peaks, pds = pds, maxLWD = maxlwd, naverages = navg) %>%
+                peaks_MLE_sd(peaks = peaks, pds = pds, maxLWD = maxlwd, naverages = navg, removel02=removel02) %>%
                 arrange(frequency) #%>%
                 #filter(AIC > minAIC)
 
@@ -205,7 +205,7 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
                     k1 <- 3*nrow(peaks.mle) - sum(is.na(peaks.mle$linewidth))
                     AIC1 <- model_AIC(LL1, k1, N)
                     peaks.mle2 <-
-                    peaks_MLE_sd(peaks = peaks_new, pds = pds, maxLWD = maxlwd, naverages = navg) %>%
+                    peaks_MLE_sd(peaks = peaks_new, pds = pds, maxLWD = maxlwd, naverages = navg, removel02=removel02) %>%
                         arrange(frequency) %>%
                         filter(AIC > minAIC)
 
@@ -225,24 +225,24 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
                     peaks.mle <- peaks.mle #%>% filter(AIC > minAIC)
                 }
 
-                if (max(peaks.mle$linewidth) >= 2*median(peaks.mle$linewidth,na.rm = FALSE)) {
-                    print("modes larger than 2*median linewidth, redoing the fit")
+                if (max(peaks.mle$linewidth) >= 10*median(peaks.mle$linewidth,na.rm = FALSE)) {
+                    print("modes larger than 10*median linewidth, redoing the fit")
 
                     peaks_split1 <-
                     peaks.mle %>%
-                    filter(linewidth >= 2*median(peaks.mle$linewidth,na.rm = FALSE)) %>%
+                    filter(linewidth >= 10*median(peaks.mle$linewidth,na.rm = FALSE)) %>%
                     mutate(frequency = frequency-2*linewidth) %>%
                     mutate(linewidth = median(peaks.mle$linewidth,na.rm = FALSE))
 
                     peaks_split2 <-
                     peaks.mle %>%
-                    filter(linewidth >= 2*median(peaks.mle$linewidth,na.rm = FALSE)) %>%
+                    filter(linewidth >= 10*median(peaks.mle$linewidth,na.rm = FALSE)) %>%
                     mutate(frequency = frequency+2*linewidth) %>%
                     mutate(linewidth = median(peaks.mle$linewidth,na.rm = FALSE))
 
                     peaks_all <-
                     peaks.mle %>%
-                    filter(linewidth < 2*median(peaks.mle$linewidth,na.rm = FALSE))
+                    filter(linewidth < 10*median(peaks.mle$linewidth,na.rm = FALSE))
 
                     #print(peaks.mle$frequency)
                     #print(peaks_split1)
@@ -255,7 +255,7 @@ peaks_mle_r <- function(pds, peaks, data, mixed_peaks, maxlwd,
                     k1 <- 3*nrow(peaks.mle) - sum(is.na(peaks.mle$linewidth))
                     AIC1 <- model_AIC(LL1, k1, N)
                     peaks.mle2 <-
-                    peaks_MLE_sd(peaks = peaks_new, pds = pds, maxLWD = maxlwd, naverages = navg) %>%
+                    peaks_MLE_sd(peaks = peaks_new, pds = pds, maxLWD = maxlwd, naverages = navg, removel02=removel02) %>%
                         arrange(frequency) %>%
                         filter(AIC > minAIC)
 

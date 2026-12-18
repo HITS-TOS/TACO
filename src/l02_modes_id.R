@@ -400,6 +400,8 @@ tag_central_l02 <- function(peaks, pds, DeltaNu, d02, numax,
     #print("peaks from tag_l02_peaks")
     #print(peaks)
 
+    # NOTE:
+
     return(peaks)
 }
 
@@ -709,6 +711,9 @@ tag_l02_peaks <- function(peaks, pds, DeltaNu, d02, alpha, numax, HBR, sigmaEnv,
             pds = pds, DeltaNu = DeltaNu, d02 = d02, numax = numax,
             HBR = HBR, sigmaEnv = sigmaEnv,
             linewidth = search_l02_linewidth(numax, nuNyq))
+
+    # Here we can check if there is any mode that is wider than 2 or 3 times the maximum linewidth of the central l02 pair. If so we have to re-run the peaks MLE of these modes with the same module that Saskia wrote.
+
     n.l02 <-
         peaks %>%
         filter(l == 0 | l == 2) %>%
@@ -730,6 +735,7 @@ tag_l02_peaks <- function(peaks, pds, DeltaNu, d02, alpha, numax, HBR, sigmaEnv,
             #slice(1)
     #l2mnfreq <-weighted.mean(l2$frequency,l2$amplitude,.,na.rm=TRUE)
     #print(l2mnfreq)
+
 
     #print("CENTRAL PEAKS")
     #print("=======================")

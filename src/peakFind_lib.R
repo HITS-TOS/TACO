@@ -1025,7 +1025,7 @@ peak_find <- function(pds, min.snr = 3, p=0.0001, linewidth.range = NULL, use.AI
     return(peaks)
 }
 
-peaks_MLE2 <- function(peaks, pds, maxLWD, other_peaks = NULL, hessian = FALSE, final_fit = FALSE, final_fit_factor=0.1, naverages=1) {
+peaks_MLE2 <- function(peaks, pds, maxLWD, other_peaks = NULL, hessian = FALSE, final_fit = FALSE, final_fit_factor=0.1, naverages=1, removel02=FALSE) {
   ## MLE fit of 'peaks' using (frequency, amplitude, linewidth) as free parameters.
   ## If 'hessian' is TRUE it will also compute the uncertainties.
   ## If 'final fit' is TRUE then will change upper and lower bounds on MLE fit to be
@@ -1071,23 +1071,37 @@ peaks_MLE2 <- function(peaks, pds, maxLWD, other_peaks = NULL, hessian = FALSE, 
 
   # Set up rest of limits outside optimisation function for clarity
   # Amplitude lower and upper limits - resolved
-  ifelse(final_fit == FALSE, peaks.res.amp.low <- rep(sqrt(pi*deltanu), times = n.res),
-                             peaks.res.amp.low <- peaks.res$amplitude - final_fit_factor * peaks.res$amplitude)
-  ifelse(final_fit == FALSE, peaks.res.amp.upp <- rep(sqrt(pi*maxPDS*maxLWD), times = n.res),
-                             peaks.res.amp.upp <- peaks.res$amplitude + final_fit_factor * peaks.res$amplitude)
+  # NOTE: replace maxlw with linewidth of each peak and give a factor of between around 20%-50%.
+  # If this works, then we remove it from yaml file.
+
+  height_factor <- 2.0   # flexibility factor, 1.2-1.3
+
+  ifelse(removel02 == TRUE, peaks.res.amp.low <- rep(sqrt(pi*deltanu), times = n.res),
+                              peaks.res.amp.low <- peaks.res$amplitude - final_fit_factor * peaks.res$amplitude)
+  ifelse(removel02 == TRUE, peaks.res.amp.upp <- pmin(sqrt(pi * height_factor * peaks.res$height * height_factor * peaks.res$linewidth), sqrt(pi * maxPDS * maxLWD)),
+                              peaks.res.amp.upp <- rep(sqrt(pi * maxPDS * maxLWD), times=n.res)) #peaks.res$amplitude + final_fit_factor * peaks.res$amplitude)
   # Linewidth lower and upper limits -resolved
-  ifelse(final_fit == FALSE, peaks.res.lwd.low <- rep(deltanu/2, times = n.res),
-                             ifelse(peaks.res$linewidth - final_fit_factor * peaks.res$linewidth < deltanu,
-                                    peaks.res.lwd.low <- deltanu/2,
-                                    peaks.res.lwd.low <- peaks.res$linewidth - final_fit_factor * peaks.res$linewidth))
-  ifelse(final_fit == FALSE, peaks.res.lwd.upp <- rep(maxLWD, times = n.res),
-                             peaks.res.lwd.upp <- peaks.res$linewidth + final_fit_factor * peaks.res$linewidth)
+  ifelse(removel02 == TRUE, peaks.res.lwd.low <- rep(deltanu/2, times = n.res),
+                          peaks.res.lwd.low <- ifelse(peaks.res$linewidth - final_fit_factor * peaks.res$linewidth < deltanu, deltanu/2, peaks.res$linewidth - final_fit_factor * peaks.res$linewidth))
+  ifelse(removel02 == TRUE, peaks.res.lwd.upp <- pmin(height_factor * peaks.res$linewidth, maxLWD),
+                              peaks.res.lwd.upp <- rep(maxLWD, times = n.res))#peaks.res$linewidth + final_fit_factor * peaks.res$linewidth)
 
   # Amplitude lower and upper limits - unresolved
   ifelse(final_fit == FALSE, peaks.unr.amp.low <- rep(sqrt(pi*deltanu), times = n.unr),
-                             peaks.unr.amp.low <- peaks.unr$amplitude - final_fit_factor * peaks.unr$amplitude)
-  ifelse(final_fit == FALSE, peaks.unr.amp.upp <- rep(pi*maxPDS*maxLWD, times = n.unr),
-                             peaks.unr.amp.upp <- peaks.unr$amplitude + final_fit_factor * peaks.unr$amplitude)
+                              peaks.unr.amp.low <- peaks.unr$amplitude - final_fit_factor * peaks.unr$amplitude)
+  ifelse(final_fit == FALSE, peaks.unr.amp.upp <- pi * height_factor * peaks.unr$height * maxLWD,
+                              peaks.unr.amp.upp <- peaks.unr$amplitude + final_fit_factor * peaks.unr$amplitude)
+
+  print("Amplitude upper bound")
+  print(sqrt(pi * height_factor * peaks.res$height * height_factor * peaks.res$linewidth))
+  print("Amplitude upper bound old")
+  print(sqrt(pi * maxPDS * maxLWD))
+
+  print("Linewidth upper bound")
+
+  print(height_factor * peaks.res$linewidth)
+  print("Linewidth upper bound old ")
+  print(maxLWD)
 
   #print(peaks.res.amp.low)
   #print(peaks.res.amp.upp)
@@ -1373,10 +1387,10 @@ peaks_with_MLE_sd2 <- function(peaks, pds, maxLWD, naverages=1) {
   return(res)
 }
 
-peaks_MLE_sd <- function(peaks, pds, maxLWD = 0.5, naverages=1) {
+peaks_MLE_sd <- function(peaks, pds, maxLWD = 0.5, naverages=1, removel02=FALSE) {
   deltanu <- diff(pds$frequency[1:2])
   ## Optimise all the peaks simultaneously
-  mle.fit <- peaks_MLE2(peaks, pds, maxLWD, other_peaks = NULL, naverages=naverages)
+  mle.fit <- peaks_MLE2(peaks, pds, maxLWD, other_peaks = NULL, naverages=naverages, removel02=removel02)
   ## Get the error estimates one at a time
   print("Getting error estimates")
   peaks <- peaks_with_MLE_sd(peaks = mle.fit$peaks, pds = pds, maxLWD = maxLWD, naverages=naverages)
